@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from 'react-router-dom'
-import { useAuth } from './auth-context'
+import { useAuth } from '../hooks/useAuth'
 
 function Splash() {
   return <div className="min-h-screen grid place-items-center text-slate-500">Loading…</div>

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { api, type User } from '../api'
-import { useAuth } from '../auth/auth-context'
+import { api, type User } from '../api/client'
+import { useAuth } from '../hooks/useAuth'
 
 export default function HomePage() {
   const { logout } = useAuth()

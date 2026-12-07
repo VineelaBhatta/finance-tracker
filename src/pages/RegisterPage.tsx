@@ -1,5 +1,5 @@
-import { useAuth } from '../auth/auth-context'
-import AuthForm from './AuthForm'
+import { useAuth } from '../hooks/useAuth'
+import AuthForm from '../components/AuthForm'
 
 export default function RegisterPage() {
   const { register } = useAuth()

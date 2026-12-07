@@ -1,5 +1,5 @@
-import { createContext, use } from 'react'
-import type { User } from '../api'
+import { createContext } from 'react'
+import type { User } from '../api/client'
 
 export interface AuthState {
   user: User | null
@@ -10,9 +10,3 @@ export interface AuthState {
 }
 
 export const AuthContext = createContext<AuthState | null>(null)
-
-export function useAuth() {
-  const ctx = use(AuthContext)
-  if (!ctx) throw new Error('useAuth must be used inside AuthProvider')
-  return ctx
-}

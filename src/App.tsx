@@ -1,5 +1,5 @@
 import { Route, Routes } from 'react-router-dom'
-import { ProtectedRoute, PublicOnlyRoute } from './auth/RouteGuards'
+import { ProtectedRoute, PublicOnlyRoute } from './components/RouteGuards'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
