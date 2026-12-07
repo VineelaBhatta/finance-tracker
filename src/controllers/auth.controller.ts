@@ -9,9 +9,9 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
-import { AuthService, type AuthResult } from './auth.service.js';
-import { LoginDto, RegisterDto } from './dto/auth.dto.js';
-import { Public } from './public.decorator.js';
+import { AuthService, type AuthResult } from '../services/auth.service.js';
+import { LoginDto, RegisterDto } from '../dto/auth.dto.js';
+import { Public } from '../decorators/public.decorator.js';
 
 export const REFRESH_COOKIE = 'refresh_token';
 const STRICT = { default: { limit: 10, ttl: 60_000 } };

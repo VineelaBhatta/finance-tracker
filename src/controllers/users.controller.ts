@@ -1,6 +1,6 @@
 import { Controller, Get, NotFoundException } from '@nestjs/common';
-import { CurrentUser, type AuthUser } from '../auth/current-user.decorator.js';
-import { UsersService } from './users.service.js';
+import { CurrentUser, type AuthUser } from '../decorators/current-user.decorator.js';
+import { UsersService } from '../services/users.service.js';
 
 @Controller('me')
 export class UsersController {

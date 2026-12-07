@@ -9,9 +9,9 @@ import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as argon2 from 'argon2';
 import { IsNull, Repository } from 'typeorm';
-import type { User } from '../users/user.entity.js';
-import { UsersService } from '../users/users.service.js';
-import { RefreshToken } from './refresh-token.entity.js';
+import type { User } from '../entities/user.entity.js';
+import { UsersService } from './users.service.js';
+import { RefreshToken } from '../entities/refresh-token.entity.js';
 
 export interface AuthResult {
   accessToken: string;

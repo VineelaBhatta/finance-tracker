@@ -23,6 +23,22 @@ npm run start:dev             # http://localhost:4000/health
 | `npm test` | Unit tests |
 | `npm run test:e2e` | E2E tests (needs a running Postgres) |
 
+## Project structure
+```
+src/
+  controllers/   HTTP layer: routes only, no business logic
+  services/      business logic
+  entities/      TypeORM entities (database tables)
+  dto/           request validation classes
+  guards/        request guards (JWT auth)
+  decorators/    custom decorators (@Public, @CurrentUser)
+  modules/       Nest module wiring, one per feature
+  config/        env validation
+  migrations/    database schema history
+test/            e2e tests (unit tests sit next to the code as *.spec.ts)
+```
+New feature = one file in each folder (e.g. `accounts.controller.ts`, `accounts.service.ts`, `account.entity.ts`, `accounts.module.ts`).
+
 ## Design decisions
 See [docs/decisions.md](docs/decisions.md). Money is stored as **integer minor units**, never floats.
 

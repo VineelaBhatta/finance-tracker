@@ -1,6 +1,6 @@
 import { DataSource } from 'typeorm';
-import { RefreshToken } from './auth/refresh-token.entity.js';
-import { User } from './users/user.entity.js';
+import { RefreshToken } from './entities/refresh-token.entity.js';
+import { User } from './entities/user.entity.js';
 
 // Used only by the TypeORM CLI (migration scripts); the app configures its own connection.
 // Run via `node --env-file=.env`, see the migration:* npm scripts.

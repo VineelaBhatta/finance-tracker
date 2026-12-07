@@ -3,10 +3,10 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AuthModule } from './auth/auth.module.js';
+import { AuthModule } from './modules/auth.module.js';
 import { validateEnv } from './config/env.validation.js';
-import { HealthModule } from './health/health.module.js';
-import { UsersModule } from './users/users.module.js';
+import { HealthModule } from './modules/health.module.js';
+import { UsersModule } from './modules/users.module.js';
 
 @Module({
   imports: [
