@@ -1,0 +1,16 @@
+import { DataSource } from 'typeorm';
+import { RefreshToken } from './auth/refresh-token.entity.js';
+import { User } from './users/user.entity.js';
+
+// Used only by the TypeORM CLI (migration scripts); the app configures its own connection.
+// Run via `node --env-file=.env`, see the migration:* npm scripts.
+export default new DataSource({
+  type: 'postgres',
+  host: process.env.POSTGRES_HOST,
+  port: Number(process.env.POSTGRES_PORT),
+  username: process.env.POSTGRES_USER,
+  password: process.env.POSTGRES_PASSWORD,
+  database: process.env.POSTGRES_DB,
+  entities: [User, RefreshToken],
+  migrations: ['dist/migrations/*.js'],
+});

@@ -1,5 +1,5 @@
 import { plainToInstance } from 'class-transformer';
-import { IsIn, IsInt, IsString, Max, Min, validateSync } from 'class-validator';
+import { IsIn, IsInt, IsString, Max, Min, MinLength, validateSync } from 'class-validator';
 
 export class EnvironmentVariables {
   @IsIn(['development', 'test', 'production'])
@@ -24,6 +24,23 @@ export class EnvironmentVariables {
 
   @IsString()
   POSTGRES_DB!: string;
+
+  @IsString()
+  @MinLength(32)
+  JWT_ACCESS_SECRET!: string;
+
+  // Used as the HMAC key when hashing refresh tokens before they are stored.
+  @IsString()
+  @MinLength(32)
+  JWT_REFRESH_SECRET!: string;
+
+  @IsString()
+  JWT_ACCESS_TTL: string = '15m';
+
+  @IsInt()
+  @Min(1)
+  @Max(90)
+  JWT_REFRESH_TTL_DAYS: number = 7;
 }
 
 export function validateEnv(config: Record<string, unknown>) {
