@@ -20,4 +20,5 @@ uploads/
 *.log
 npm-debug.log*
 # local assistant instructions
-CLAUDE.md
+/CLAUDE.md
+.vite/

@@ -1,8 +1,8 @@
-# Finance Tracker: Frontend
+# Frontend
 
 React app for a personal finance tracker: import statements, categorise transactions, view spending dashboards and budgets.
 
-Backend repo: `finance-tracker-backend`
+Backend: [`../backend`](../backend)
 
 **Stack:** React 19 · TypeScript · Vite · Tailwind CSS 4 · TanStack Query · React Router · Recharts · GitHub Actions
 

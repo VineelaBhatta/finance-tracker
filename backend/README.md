@@ -1,8 +1,8 @@
-# Finance Tracker: Backend
+# Backend
 
 REST API for a personal finance tracker: accounts, transactions, categorisation rules, CSV statement import, budgets and dashboard analytics.
 
-Frontend repo: `finance-tracker-frontend`
+Frontend: [`../frontend`](../frontend)
 
 **Stack:** Node.js 20 · NestJS 12 · TypeORM · PostgreSQL · Redis/BullMQ (from Phase 4) · Vitest · GitHub Actions
 
