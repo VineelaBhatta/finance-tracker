@@ -1,0 +1,23 @@
+# dependencies & build output
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+# env & secrets
+.env
+.env.*
+!.env.example
+# uploads & sample bank data (never commit real statements)
+uploads/
+*.statement.csv
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+# logs
+*.log
+npm-debug.log*
+# local assistant instructions
+CLAUDE.md
