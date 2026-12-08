@@ -5,7 +5,9 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './modules/auth.module.js';
 import { validateEnv } from './config/env.validation.js';
+import { AccountsModule } from './modules/accounts.module.js';
 import { HealthModule } from './modules/health.module.js';
+import { TransactionsModule } from './modules/transactions.module.js';
 import { UsersModule } from './modules/users.module.js';
 
 @Module({
@@ -33,6 +35,8 @@ import { UsersModule } from './modules/users.module.js';
     HealthModule,
     UsersModule,
     AuthModule,
+    AccountsModule,
+    TransactionsModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

@@ -1,5 +1,7 @@
 import { DataSource } from 'typeorm';
+import { Account } from './entities/account.entity.js';
 import { RefreshToken } from './entities/refresh-token.entity.js';
+import { Transaction } from './entities/transaction.entity.js';
 import { User } from './entities/user.entity.js';
 
 // Used only by the TypeORM CLI (migration scripts); the app configures its own connection.
@@ -11,6 +13,6 @@ export default new DataSource({
   username: process.env.POSTGRES_USER,
   password: process.env.POSTGRES_PASSWORD,
   database: process.env.POSTGRES_DB,
-  entities: [User, RefreshToken],
+  entities: [User, RefreshToken, Account, Transaction],
   migrations: ['dist/migrations/*.js'],
 });
