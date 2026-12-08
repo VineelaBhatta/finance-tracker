@@ -19,3 +19,4 @@ npm run dev                   # http://localhost:5173
 | `npm run dev` | Dev server |
 | `npm run build` | Type-check and build |
 | `npm run lint` | oxlint |
+| `npm test` | Unit tests (money helpers) |

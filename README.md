@@ -31,11 +31,14 @@ npm run dev                       # http://localhost:5173
 ## Features so far
 - Register, login, logout with short-lived JWT access tokens and rotating, revocable refresh tokens (httpOnly cookie, reuse detection)
 - Argon2 password hashing, rate-limited auth endpoints, private-by-default API
+- Accounts (bank, cash, credit card) with computed balances and archiving
+- Transactions with filters, search and pagination; money stored as integer minor units
+- Per-user data isolation, covered by e2e tests
 
 ## Roadmap
 - [x] Phase 0: Setup and foundation
 - [x] Phase 1: Auth and users
-- [ ] Phase 2: Accounts and transactions
+- [x] Phase 2: Accounts and transactions
 - [ ] Phase 3: Categories and rules
 - [ ] Phase 4: Statement import
 - [ ] Phase 5: Dashboard and analytics

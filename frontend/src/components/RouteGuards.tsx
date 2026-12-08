@@ -2,7 +2,11 @@ import { Navigate, Outlet } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 
 function Splash() {
-  return <div className="min-h-screen grid place-items-center text-slate-500">Loading…</div>
+  return (
+    <div className="grid min-h-screen place-items-center">
+      <div className="size-8 animate-spin rounded-full border-2 border-slate-200 border-t-indigo-600" aria-label="Loading" />
+    </div>
+  )
 }
 
 export function ProtectedRoute() {
