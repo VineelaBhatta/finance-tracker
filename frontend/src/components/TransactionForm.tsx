@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from 'react'
 import type { Account } from '../api/accounts'
+import type { Category } from '../api/categories'
 import type { Transaction, TransactionInput } from '../api/transactions'
 import { minorToInput, parseToMinor } from '../lib/money'
 import Field from './Field'
@@ -7,6 +8,8 @@ import { input, primaryButton, secondaryButton } from './ui'
 
 interface Props {
   accounts: Account[]
+  expense: Category[]
+  income: Category[]
   transaction?: Transaction
   onSubmit: (values: TransactionInput) => Promise<void>
   onCancel: () => void
@@ -14,7 +17,7 @@ interface Props {
 
 const today = () => new Date().toLocaleDateString('en-CA') // YYYY-MM-DD in local time
 
-export default function TransactionForm({ accounts, transaction, onSubmit, onCancel }: Props) {
+export default function TransactionForm({ accounts, expense, income, transaction, onSubmit, onCancel }: Props) {
   const initialAccount = accounts.find((a) => a.id === transaction?.accountId) ?? accounts[0]
   const [accountId, setAccountId] = useState(initialAccount?.id ?? '')
   const [date, setDate] = useState(transaction?.date ?? today())
@@ -26,6 +29,15 @@ export default function TransactionForm({ accounts, transaction, onSubmit, onCan
   )
   const [description, setDescription] = useState(transaction?.description ?? '')
   const [notes, setNotes] = useState(transaction?.notes ?? '')
+  // '' means "Auto": let the rules decide. Only a manual choice is shown as selected, so saving an
+  // edit never silently turns a rule-assigned category into a manual one.
+  const [categoryId, setCategoryId] = useState(
+    transaction?.categorySource === 'manual' ? (transaction.categoryId ?? '') : '',
+  )
+  const ruleCategory =
+    transaction?.categorySource === 'rule'
+      ? [...expense, ...income].find((c) => c.id === transaction.categoryId)
+      : undefined
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -46,6 +58,8 @@ export default function TransactionForm({ accounts, transaction, onSubmit, onCan
         amount: kind === 'expense' ? -minor : minor,
         description,
         notes: notes || undefined,
+        // New: omit for auto. Edit: null hands control back to the rules.
+        categoryId: categoryId || (transaction ? null : undefined),
       })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong')
@@ -110,6 +124,29 @@ export default function TransactionForm({ accounts, transaction, onSubmit, onCan
           <input className={input} type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
         </Field>
       </div>
+
+      <Field
+        label="Category"
+        hint={ruleCategory ? `Currently set by a rule: ${ruleCategory.name}.` : 'Auto uses your rules; pick one to set it yourself.'}
+      >
+        <select className={input} value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+          <option value="">Auto (use rules)</option>
+          <optgroup label="Expense">
+            {expense.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="Income">
+            {income.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </optgroup>
+        </select>
+      </Field>
 
       <Field label="Notes (optional)">
         <input className={input} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} />

@@ -33,13 +33,15 @@ npm run dev                       # http://localhost:5173
 - Argon2 password hashing, rate-limited auth endpoints, private-by-default API
 - Accounts (bank, cash, credit card) with computed balances and archiving
 - Transactions with filters, search and pagination; money stored as integer minor units
+- Categories (13 defaults per user) and rules ("description contains swiggy → Food") with priorities; new transactions are auto-categorised
+- Manual categories are never overwritten by rules; bulk categorise, apply-rules and category filters
 - Per-user data isolation, covered by e2e tests
 
 ## Roadmap
 - [x] Phase 0: Setup and foundation
 - [x] Phase 1: Auth and users
 - [x] Phase 2: Accounts and transactions
-- [ ] Phase 3: Categories and rules
+- [x] Phase 3: Categories and rules
 - [ ] Phase 4: Statement import
 - [ ] Phase 5: Dashboard and analytics
 - [ ] Phase 6: Budgets and alerts
