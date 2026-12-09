@@ -68,7 +68,7 @@ export default function TransactionsPage() {
 
   // Transactions, balances and category counts all change together.
   const refresh = () => {
-    for (const key of ['transactions', 'accounts', 'categories']) qc.invalidateQueries({ queryKey: [key] })
+    for (const key of ['transactions', 'accounts', 'categories', 'budgets']) qc.invalidateQueries({ queryKey: [key] })
   }
   const flash = (message: string) => {
     setNotice(message)

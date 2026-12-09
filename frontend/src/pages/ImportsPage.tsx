@@ -33,7 +33,7 @@ export default function ImportsPage() {
   const rollback = useMutation({
     mutationFn: (id: string) => rollbackImport(id),
     onSuccess: ({ deleted }) => {
-      for (const key of ['imports', 'transactions', 'accounts', 'categories']) qc.invalidateQueries({ queryKey: [key] })
+      for (const key of ['imports', 'transactions', 'accounts', 'categories', 'budgets']) qc.invalidateQueries({ queryKey: [key] })
       setRollingBack(null)
       setNotice(`Rolled back: ${deleted} transaction${deleted === 1 ? '' : 's'} removed.`)
       setTimeout(() => setNotice(null), 5000)

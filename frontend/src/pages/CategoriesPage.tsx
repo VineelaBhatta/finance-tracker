@@ -30,7 +30,7 @@ export default function CategoriesPage() {
 
   // Categories, rules and transactions all reference each other, so refresh them together.
   const refresh = () => {
-    for (const key of ['categories', 'rules', 'transactions']) qc.invalidateQueries({ queryKey: [key] })
+    for (const key of ['categories', 'rules', 'transactions', 'budgets']) qc.invalidateQueries({ queryKey: [key] })
   }
 
   const saveCategory = useMutation({
@@ -244,13 +244,14 @@ export default function CategoriesPage() {
           onConfirm={() => removeCategory.mutate(deletingCategory.id)}
           onCancel={() => setDeletingCategory(null)}
         >
-          {deletingCategory.transactionCount === 0 && deletingCategory.ruleCount === 0 ? (
+          {deletingCategory.transactionCount === 0 && deletingCategory.ruleCount === 0 && deletingCategory.budgetCount === 0 ? (
             'This category is not used anywhere.'
           ) : (
             <>
               {deletingCategory.transactionCount} transaction{deletingCategory.transactionCount === 1 ? '' : 's'} will become
-              uncategorised and {deletingCategory.ruleCount} rule{deletingCategory.ruleCount === 1 ? '' : 's'} will be deleted.
-              The transactions themselves are kept.
+              uncategorised, and {deletingCategory.ruleCount} rule{deletingCategory.ruleCount === 1 ? '' : 's'} and{' '}
+              {deletingCategory.budgetCount} budget{deletingCategory.budgetCount === 1 ? '' : 's'} will be deleted. The transactions
+              themselves are kept.
             </>
           )}
         </ConfirmDialog>

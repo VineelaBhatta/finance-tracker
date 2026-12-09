@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { LayoutDashboard } from 'lucide-react'
+import { LayoutDashboard, TriangleAlert } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { listAccounts } from '../api/accounts'
@@ -24,6 +24,7 @@ import PageHeader from '../components/PageHeader'
 import { card, input, primaryButton } from '../components/ui'
 import { formatDate } from '../lib/date'
 import { formatMoney } from '../lib/money'
+import { useBudgetAlerts } from '../hooks/useBudgetAlerts'
 import { PERIODS, type PeriodKey, percentChange, resolvePeriod } from '../lib/period'
 
 const MAX_BARS = 7
@@ -48,6 +49,7 @@ export default function DashboardPage() {
     ...keep,
   })
   const accounts = useQuery({ queryKey: ['accounts', true], queryFn: () => listAccounts(true) })
+  const { alerts } = useBudgetAlerts()
   const accountById = new Map((accounts.data ?? []).map((a) => [a.id, a]))
 
   const cur = summary.data?.currency ?? currency ?? 'INR'
@@ -105,6 +107,29 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Dashboard" subtitle="Where your money came from and where it went." />
+
+      {alerts.length > 0 && (
+        <div role="status" className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm">
+          <TriangleAlert size={18} className="mt-0.5 shrink-0 text-amber-600" aria-hidden />
+          <div className="flex-1 text-slate-800">
+            <p className="font-medium">
+              {alerts.length} budget{alerts.length === 1 ? ' needs' : 's need'} your attention this month
+            </p>
+            <ul className="mt-1 space-y-0.5 text-slate-600">
+              {alerts.slice(0, 3).map((b) => (
+                <li key={b.id}>
+                  {b.categoryName ?? 'All spending'}: {b.percent}% used
+                  {b.status === 'over' ? ` (${formatMoney(-b.remaining, b.currency)} over)` : ''}
+                </li>
+              ))}
+              {alerts.length > 3 && <li>and {alerts.length - 3} more</li>}
+            </ul>
+          </div>
+          <Link to="/budgets" className="shrink-0 font-medium text-indigo-600 hover:underline">
+            View budgets
+          </Link>
+        </div>
+      )}
 
       {/* One filter row above everything it scopes */}
       <div className="flex flex-wrap items-center gap-3">

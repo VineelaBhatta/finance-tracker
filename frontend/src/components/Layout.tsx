@@ -1,11 +1,13 @@
-import { ArrowLeftRight, FileUp, LayoutDashboard, LogOut, PiggyBank, Tags, Wallet } from 'lucide-react'
+import { ArrowLeftRight, FileUp, LayoutDashboard, LogOut, PiggyBank, Tags, Target, Wallet } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import { useBudgetAlerts } from '../hooks/useBudgetAlerts'
 
 const NAV = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/accounts', label: 'Accounts', icon: Wallet },
   { to: '/transactions', label: 'Transactions', icon: ArrowLeftRight },
+  { to: '/budgets', label: 'Budgets', icon: Target },
   { to: '/categories', label: 'Categories', icon: Tags },
   { to: '/imports', label: 'Import', icon: FileUp },
 ]
@@ -14,6 +16,17 @@ const link = ({ isActive }: { isActive: boolean }) =>
   `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${
     isActive ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
   }`
+
+function AlertBadge({ count }: { count: number }) {
+  return (
+    <span
+      className="ml-auto grid min-w-5 place-items-center rounded-full bg-rose-600 px-1.5 text-xs font-semibold text-white"
+      aria-label={`${count} budget alert${count === 1 ? '' : 's'}`}
+    >
+      {count}
+    </span>
+  )
+}
 
 function Brand() {
   return (
@@ -29,6 +42,7 @@ function Brand() {
 export default function Layout() {
   const { user, logout } = useAuth()
   const initial = user?.email.charAt(0).toUpperCase() ?? '?'
+  const { alerts } = useBudgetAlerts()
 
   return (
     <div className="min-h-screen md:flex">
@@ -42,6 +56,7 @@ export default function Layout() {
             <NavLink key={to} to={to} className={link}>
               <Icon size={18} />
               {label}
+              {to === '/budgets' && alerts.length > 0 && <AlertBadge count={alerts.length} />}
             </NavLink>
           ))}
         </nav>
@@ -77,6 +92,7 @@ export default function Layout() {
               <NavLink key={to} to={to} className={link}>
                 <Icon size={16} />
                 {label}
+                {to === '/budgets' && alerts.length > 0 && <AlertBadge count={alerts.length} />}
               </NavLink>
             ))}
           </nav>

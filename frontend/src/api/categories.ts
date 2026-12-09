@@ -9,6 +9,7 @@ export interface Category {
   color: string
   transactionCount: number
   ruleCount: number
+  budgetCount: number
 }
 
 export interface CategoryInput {
