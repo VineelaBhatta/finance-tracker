@@ -21,7 +21,10 @@ export function TrendLegend() {
   )
 }
 
-/** Income vs expense per month: two series on one axis, thin rounded-top bars with a 2px gap between them. */
+/**
+ * Income vs expense per month: two series on one axis, thin rounded-top bars with a 2px gap between them.
+ * Animation is off: it is decorative, respects reduced-motion users, and keeps screenshots deterministic.
+ */
 export default function MonthlyTrendChart({ data, currency }: { data: TrendMonth[]; currency: string }) {
   const rows = data.map((d) => ({ ...d, label: monthShort(d.month) }))
   return (
@@ -54,8 +57,8 @@ export default function MonthlyTrendChart({ data, currency }: { data: TrendMonth
               )
             }}
           />
-          <Bar dataKey="income" name="Income" fill={chart.income} barSize={12} radius={[4, 4, 0, 0]} />
-          <Bar dataKey="expense" name="Expense" fill={chart.expense} barSize={12} radius={[4, 4, 0, 0]} />
+          <Bar dataKey="income" name="Income" fill={chart.income} barSize={12} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+          <Bar dataKey="expense" name="Expense" fill={chart.expense} barSize={12} radius={[4, 4, 0, 0]} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </div>

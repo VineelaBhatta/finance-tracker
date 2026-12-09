@@ -52,6 +52,7 @@ export default function NetWorthChart({ data, currency }: { data: NetWorthMonth[
               )
             }
             activeDot={{ r: 5, fill: chart.netWorth, stroke: chart.surface, strokeWidth: 2 }}
+            isAnimationActive={false}
           />
         </LineChart>
       </ResponsiveContainer>

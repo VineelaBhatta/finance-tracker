@@ -1,8 +1,9 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { LayoutDashboard, TriangleAlert } from 'lucide-react'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { LayoutDashboard, Sparkles, TriangleAlert } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { listAccounts } from '../api/accounts'
+import { loadDemoData } from '../api/demo'
 import {
   getCurrencies,
   getMonthlyTrend,
@@ -21,7 +22,7 @@ import StatTile from '../components/dashboard/StatTile'
 import { monthLong } from '../components/dashboard/chartFormat'
 import EmptyState from '../components/EmptyState'
 import PageHeader from '../components/PageHeader'
-import { card, input, primaryButton } from '../components/ui'
+import { card, input, primaryButton, secondaryButton } from '../components/ui'
 import { formatDate } from '../lib/date'
 import { formatMoney } from '../lib/money'
 import { useBudgetAlerts } from '../hooks/useBudgetAlerts'
@@ -31,6 +32,7 @@ const MAX_BARS = 7
 const keep = { placeholderData: keepPreviousData } // hold the previous render while refetching: no skeleton flash
 
 export default function DashboardPage() {
+  const qc = useQueryClient()
   const [periodKey, setPeriodKey] = useState<PeriodKey>('this-month')
   const [currencyChoice, setCurrencyChoice] = useState('')
   const { from, to } = useMemo(() => resolvePeriod(periodKey), [periodKey])
@@ -50,6 +52,8 @@ export default function DashboardPage() {
   })
   const accounts = useQuery({ queryKey: ['accounts', true], queryFn: () => listAccounts(true) })
   const { alerts } = useBudgetAlerts()
+  // Fills a brand-new account with sample data so the whole app can be explored. Refreshes everything afterwards.
+  const sample = useMutation({ mutationFn: loadDemoData, onSuccess: () => qc.invalidateQueries() })
   const accountById = new Map((accounts.data ?? []).map((a) => [a.id, a]))
 
   const cur = summary.data?.currency ?? currency ?? 'INR'
@@ -90,11 +94,17 @@ export default function DashboardPage() {
             title="Your dashboard starts with an account"
             text="Add an account and some transactions, or import a bank statement, and your spending will show up here."
             action={
-              <Link to="/accounts" className={primaryButton}>
-                Add an account
-              </Link>
+              <div className="flex flex-wrap justify-center gap-3">
+                <Link to="/accounts" className={primaryButton}>
+                  Add an account
+                </Link>
+                <button className={secondaryButton} disabled={sample.isPending} onClick={() => sample.mutate()}>
+                  <Sparkles size={16} /> {sample.isPending ? 'Loading…' : 'Load sample data'}
+                </button>
+              </div>
             }
           />
+          {sample.isError && <p role="alert" className="px-6 pb-6 text-center text-sm text-rose-700">{sample.error.message}</p>}
         </div>
       </div>
     )

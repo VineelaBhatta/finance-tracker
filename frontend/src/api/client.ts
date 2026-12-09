@@ -90,3 +90,10 @@ export async function logout() {
 }
 
 export const getHealth = async () => parse<{ status: string }>(await fetch(`${API_URL}/health`))
+
+/** Public demo sign-in: the server creates a throwaway account with sample data and signs it in. */
+export async function startDemo() {
+  const data = await parse<AuthResponse>(await raw('/auth/demo', { method: 'POST' }))
+  setAccessToken(data.accessToken)
+  return data.user
+}

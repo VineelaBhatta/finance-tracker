@@ -1,12 +1,14 @@
-import { Eye, EyeOff, PiggyBank, ShieldCheck, Wallet, ArrowLeftRight } from 'lucide-react'
+import { ArrowLeftRight, Eye, EyeOff, PiggyBank, ShieldCheck, Sparkles, Wallet } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Field from './Field'
-import { input, primaryButton } from './ui'
+import { input, primaryButton, secondaryButton } from './ui'
 
 interface Props {
   mode: 'login' | 'register'
   onSubmit: (email: string, password: string) => Promise<void>
+  /** When given, shows "Try the demo": sign in to a throwaway account that already has sample data. */
+  onDemo?: () => Promise<void>
 }
 
 const POINTS = [
@@ -15,13 +17,25 @@ const POINTS = [
   { icon: ShieldCheck, text: 'Private by design: only you see your data' },
 ]
 
-export default function AuthForm({ mode, onSubmit }: Props) {
+export default function AuthForm({ mode, onSubmit, onDemo }: Props) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [show, setShow] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const isLogin = mode === 'login'
+
+  async function demo() {
+    if (!onDemo) return
+    setError(null)
+    setBusy(true)
+    try {
+      await onDemo()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not start the demo')
+      setBusy(false)
+    }
+  }
 
   async function handle(e: FormEvent) {
     e.preventDefault()
@@ -124,6 +138,19 @@ export default function AuthForm({ mode, onSubmit }: Props) {
           <button type="submit" disabled={busy} className={`${primaryButton} w-full py-2.5`}>
             {busy ? 'Please wait…' : isLogin ? 'Sign in' : 'Create account'}
           </button>
+
+          {onDemo && (
+            <>
+              <div className="flex items-center gap-3 text-xs text-slate-400" aria-hidden>
+                <span className="h-px flex-1 bg-slate-200" />
+                or
+                <span className="h-px flex-1 bg-slate-200" />
+              </div>
+              <button type="button" disabled={busy} onClick={demo} className={`${secondaryButton} w-full py-2.5`}>
+                <Sparkles size={16} /> Try the demo with sample data
+              </button>
+            </>
+          )}
 
           <p className="text-center text-sm text-slate-600">
             {isLogin ? (

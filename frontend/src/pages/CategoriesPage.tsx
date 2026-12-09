@@ -192,8 +192,11 @@ export default function CategoriesPage() {
                       If description {MATCH_LABEL[r.matchType]}{' '}
                       <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-900">{r.pattern}</span>
                     </p>
-                    <span className="text-slate-300">→</span>
-                    {cat ? <CategoryBadge name={cat.name} color={cat.color} /> : <span className="text-xs text-slate-400">—</span>}
+                    {/* A fixed-width column so the arrows and badges line up from row to row */}
+                    <div className="flex w-48 items-center gap-2">
+                      <span className="text-slate-300">→</span>
+                      {cat ? <CategoryBadge name={cat.name} color={cat.color} /> : <span className="text-xs text-slate-400">—</span>}
+                    </div>
                     <div className="flex gap-1">
                       <button className={iconButton} aria-label="Edit rule" title="Edit" onClick={() => setEditingRule(r)}>
                         <Pencil size={16} />
