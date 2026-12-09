@@ -11,7 +11,7 @@ frontend/   React single-page app  (see frontend/README.md)
 ```
 
 ## Run locally
-Prerequisites: Node 20 (see `.nvmrc`) and PostgreSQL 16+ (Postgres.app, or `docker compose up -d` from `backend/`).
+Prerequisites: Node 20 (see `.nvmrc`), PostgreSQL 16+ and Redis 7+ (Postgres.app and a local `redis-server`, or `docker compose up -d` from `backend/` for both). Redis runs the background import jobs.
 
 ```bash
 # 1. Backend
@@ -35,6 +35,7 @@ npm run dev                       # http://localhost:5173
 - Transactions with filters, search and pagination; money stored as integer minor units
 - Categories (13 defaults per user) and rules ("description contains swiggy → Food") with priorities; new transactions are auto-categorised
 - Manual categories are never overwritten by rules; bulk categorise, apply-rules and category filters
+- Statement import: upload a bank CSV, map columns with a live preview, import in the background (BullMQ + Redis), skip duplicates automatically, roll back any import
 - Per-user data isolation, covered by e2e tests
 
 ## Roadmap
@@ -42,7 +43,7 @@ npm run dev                       # http://localhost:5173
 - [x] Phase 1: Auth and users
 - [x] Phase 2: Accounts and transactions
 - [x] Phase 3: Categories and rules
-- [ ] Phase 4: Statement import
+- [x] Phase 4: Statement import
 - [ ] Phase 5: Dashboard and analytics
 - [ ] Phase 6: Budgets and alerts
 - [ ] Phase 7: Testing and quality

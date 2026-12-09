@@ -38,7 +38,8 @@ const raw = (path: string, init: RequestInit = {}) =>
     ...init,
     credentials: 'include',
     headers: {
-      ...(init.body ? { 'Content-Type': 'application/json' } : {}),
+      // JSON bodies are strings. A FormData body must NOT get this header: the browser adds the multipart boundary itself.
+      ...(typeof init.body === 'string' ? { 'Content-Type': 'application/json' } : {}),
       ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       ...init.headers,
     },

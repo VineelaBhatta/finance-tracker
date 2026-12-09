@@ -1,4 +1,4 @@
-import { ArrowLeftRight, LogOut, PiggyBank, Tags, Wallet } from 'lucide-react'
+import { ArrowLeftRight, FileUp, LogOut, PiggyBank, Tags, Wallet } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 
@@ -6,6 +6,7 @@ const NAV = [
   { to: '/accounts', label: 'Accounts', icon: Wallet },
   { to: '/transactions', label: 'Transactions', icon: ArrowLeftRight },
   { to: '/categories', label: 'Categories', icon: Tags },
+  { to: '/imports', label: 'Import', icon: FileUp },
 ]
 
 const link = ({ isActive }: { isActive: boolean }) =>
