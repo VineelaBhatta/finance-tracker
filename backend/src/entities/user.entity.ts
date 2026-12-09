@@ -18,6 +18,10 @@ export class User {
   @Column({ name: 'password_hash', type: 'varchar' })
   passwordHash: string;
 
+  // Throwaway accounts created by the public "Try the demo" button; swept up after 24 hours.
+  @Column({ name: 'is_demo', type: 'boolean', default: false })
+  isDemo: boolean;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 

@@ -1,4 +1,4 @@
-import { createHmac, randomBytes } from 'node:crypto';
+import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import {
   ConflictException,
   Injectable,
@@ -11,6 +11,7 @@ import * as argon2 from 'argon2';
 import { IsNull, Repository } from 'typeorm';
 import type { User } from '../entities/user.entity.js';
 import { CategoriesService } from './categories.service.js';
+import { DemoService } from './demo.service.js';
 import { UsersService } from './users.service.js';
 import { RefreshToken } from '../entities/refresh-token.entity.js';
 
@@ -31,6 +32,7 @@ export class AuthService {
   constructor(
     private readonly users: UsersService,
     private readonly categories: CategoriesService,
+    private readonly demo: DemoService,
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
     @InjectRepository(RefreshToken) private readonly tokens: Repository<RefreshToken>,
@@ -42,6 +44,16 @@ export class AuthService {
     }
     const user = await this.users.create(email, await argon2.hash(password));
     await this.categories.seedDefaults(user.id);
+    return this.issue(user);
+  }
+
+  /** A throwaway account with sample data, so visitors can explore without signing up. */
+  async startDemo(): Promise<AuthResult> {
+    const email = `demo-${randomUUID()}@demo.invalid`;
+    const password = randomBytes(24).toString('base64url'); // never shown: the demo user is only ever signed in directly
+    const user = await this.users.create(email, await argon2.hash(password), true);
+    await this.categories.seedDefaults(user.id);
+    await this.demo.load(user.id);
     return this.issue(user);
   }
 

@@ -1,24 +1,17 @@
-import {
-  Body,
-  Controller,
-  HttpCode,
-  Post,
-  Req,
-  Res,
-} from '@nestjs/common';
+import { Body, Controller, HttpCode, NotFoundException, Post, Req, Res } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-// Guessing credentials is the attack, so login, register and demo are tight.
 import { Throttle } from '@nestjs/throttler';
-// Refresh needs a valid secret cookie, and every page load or expiring token triggers one. A tight limit would lock out
-// many people sharing one IP (an office, a school), so it is generous.
-const REFRESH = { default: { limit: 60, ttl: 60_000 } };
 import type { Request, Response } from 'express';
 import { AuthService, type AuthResult } from '../services/auth.service.js';
 import { LoginDto, RegisterDto } from '../dto/auth.dto.js';
 import { Public } from '../decorators/public.decorator.js';
 
 export const REFRESH_COOKIE = 'refresh_token';
+// Guessing credentials is the attack, so login, register and demo are tight.
 const STRICT = { default: { limit: 10, ttl: 60_000 } };
+// Refresh needs a valid secret cookie, and every page load or expiring token triggers one. A tight limit would lock out
+// many people sharing one IP (an office, a school), so it is generous.
+const REFRESH = { default: { limit: 60, ttl: 60_000 } };
 
 @Public()
 @Controller('auth')
@@ -34,14 +27,14 @@ export class AuthController {
     return this.respond(res, await this.auth.register(dto.email, dto.password));
   }
 
-  @Throttle(REFRESH)
+  @Throttle(STRICT)
   @HttpCode(200)
   @Post('login')
   async login(@Body() dto: LoginDto, @Res({ passthrough: true }) res: Response) {
     return this.respond(res, await this.auth.login(dto.email, dto.password));
   }
 
-  @Throttle(STRICT)
+  @Throttle(REFRESH)
   @HttpCode(200)
   @Post('refresh')
   async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
@@ -51,6 +44,14 @@ export class AuthController {
       res.clearCookie(REFRESH_COOKIE, this.cookieBase());
       throw err;
     }
+  }
+
+  /** Public demo sign-in: a throwaway account pre-filled with sample data. Disabled unless DEMO_ENABLED=true. */
+  @Throttle(STRICT)
+  @Post('demo')
+  async demo(@Res({ passthrough: true }) res: Response) {
+    if (!this.config.get<boolean>('DEMO_ENABLED')) throw new NotFoundException();
+    return this.respond(res, await this.auth.startDemo());
   }
 
   @HttpCode(204)
@@ -63,9 +64,9 @@ export class AuthController {
   private cookieBase() {
     return {
       httpOnly: true,
-      secure: this.config.get('NODE_ENV') === 'production',
-      sameSite: 'lax' as const,
-      path: '/auth',
+      secure: this.config.get<boolean | undefined>('COOKIE_SECURE') ?? this.config.get('NODE_ENV') === 'production',
+      sameSite: this.config.getOrThrow<'lax' | 'strict' | 'none'>('COOKIE_SAMESITE'),
+      path: this.config.getOrThrow<string>('COOKIE_PATH'),
     };
   }
 

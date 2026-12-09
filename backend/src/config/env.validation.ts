@@ -1,5 +1,5 @@
-import { plainToInstance } from 'class-transformer';
-import { IsIn, IsInt, IsString, Max, Min, MinLength, validateSync } from 'class-validator';
+import { Transform, plainToInstance } from 'class-transformer';
+import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Max, Min, MinLength, validateSync } from 'class-validator';
 
 export class EnvironmentVariables {
   @IsIn(['development', 'test', 'production'])
@@ -42,6 +42,31 @@ export class EnvironmentVariables {
   /** Browser origin(s) allowed to call the API, comma-separated. */
   @IsString()
   CORS_ORIGIN: string = 'http://localhost:5173';
+
+  /** Enables the public "Try the demo" sign-in, which creates a throwaway account with sample data. */
+  @Transform(({ obj }) => obj.DEMO_ENABLED === 'true' || obj.DEMO_ENABLED === true)
+  @IsBoolean()
+  DEMO_ENABLED: boolean = false;
+
+  /** Path the refresh cookie is sent to. Behind a reverse proxy this must include the proxy prefix, e.g. /api/auth. */
+  @IsString()
+  COOKIE_PATH: string = '/auth';
+
+  /** Send the refresh cookie over HTTPS only. Defaults to true in production. */
+  @IsOptional()
+  @Transform(({ obj }) => (obj.COOKIE_SECURE === undefined ? undefined : obj.COOKIE_SECURE === 'true' || obj.COOKIE_SECURE === true))
+  @IsBoolean()
+  COOKIE_SECURE?: boolean;
+
+  /** Use "none" only when the frontend and API are on different sites (requires HTTPS). */
+  @IsIn(['lax', 'strict', 'none'])
+  COOKIE_SAMESITE: 'lax' | 'strict' | 'none' = 'lax';
+
+  /** How many reverse proxies sit in front of the API (0 = none). Needed so rate limits use each visitor's real IP. */
+  @IsInt()
+  @Min(0)
+  @Max(5)
+  TRUST_PROXY: number = 0;
 
   /** Where uploaded statements are kept until their import job finishes. */
   @IsString()

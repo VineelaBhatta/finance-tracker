@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+uploads
+uploads-e2e
+.env
+.env.*
+!.env.example
+*.log
+.git

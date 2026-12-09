@@ -10,6 +10,7 @@ import { AccountsModule } from './modules/accounts.module.js';
 import { BudgetsModule } from './modules/budgets.module.js';
 import { CategoriesModule } from './modules/categories.module.js';
 import { DashboardModule } from './modules/dashboard.module.js';
+import { DemoModule } from './modules/demo.module.js';
 import { HealthModule } from './modules/health.module.js';
 import { ImportsModule } from './modules/imports.module.js';
 import { RulesModule } from './modules/rules.module.js';
@@ -43,8 +44,8 @@ import { UsersModule } from './modules/users.module.js';
         connection: {
           host: config.getOrThrow<string>('REDIS_HOST'),
           port: config.getOrThrow<number>('REDIS_PORT'),
-        },
           db: config.getOrThrow<number>('REDIS_DB'),
+        },
       }),
     }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
@@ -58,6 +59,7 @@ import { UsersModule } from './modules/users.module.js';
     ImportsModule,
     DashboardModule,
     BudgetsModule,
+    DemoModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

@@ -15,7 +15,7 @@ export class UsersService {
     return this.users.findOneBy({ id });
   }
 
-  create(email: string, passwordHash: string) {
-    return this.users.save(this.users.create({ email: email.toLowerCase(), passwordHash }));
+  create(email: string, passwordHash: string, isDemo = false) {
+    return this.users.save(this.users.create({ email: email.toLowerCase(), passwordHash, isDemo }));
   }
 }
