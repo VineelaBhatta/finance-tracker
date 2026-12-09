@@ -11,6 +11,7 @@ import {
 } from 'typeorm';
 import { Account } from './account.entity.js';
 import { Category } from './category.entity.js';
+import { Import } from './import.entity.js';
 import { bigintToNumber } from './money.transformer.js';
 import { User } from './user.entity.js';
 
@@ -23,6 +24,9 @@ export enum CategorySource {
 
 @Entity('transactions')
 @Index(['userId', 'date'])
+// A given statement row can be imported into an account only once. Manually entered
+// transactions have no hash, so the index only covers imported rows.
+@Index(['accountId', 'dedupeHash'], { unique: true, where: '"dedupe_hash" IS NOT NULL' })
 export class Transaction {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -59,6 +63,18 @@ export class Transaction {
     nullable: true,
   })
   categorySource: CategorySource | null;
+
+  // Which import created this transaction (null for manual ones). Rolling back deletes by this.
+  @Index()
+  @Column({ name: 'import_id', type: 'uuid', nullable: true })
+  importId: string | null;
+
+  @ManyToOne(() => Import, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'import_id' })
+  import: Relation<Import> | null;
+
+  @Column({ name: 'dedupe_hash', type: 'varchar', length: 64, nullable: true })
+  dedupeHash: string | null;
 
   // Calendar date as 'YYYY-MM-DD' (no time zone).
   @Column({ type: 'date' })

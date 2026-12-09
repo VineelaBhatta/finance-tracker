@@ -26,6 +26,18 @@ export class EnvironmentVariables {
   POSTGRES_DB!: string;
 
   @IsString()
+  REDIS_HOST: string = 'localhost';
+
+  @IsInt()
+  @Min(1)
+  @Max(65535)
+  REDIS_PORT: number = 6379;
+
+  /** Where uploaded statements are kept until their import job finishes. */
+  @IsString()
+  UPLOAD_DIR: string = './uploads';
+
+  @IsString()
   @MinLength(32)
   JWT_ACCESS_SECRET!: string;
 

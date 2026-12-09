@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { BullModule } from '@nestjs/bullmq';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
@@ -8,6 +9,7 @@ import { validateEnv } from './config/env.validation.js';
 import { AccountsModule } from './modules/accounts.module.js';
 import { CategoriesModule } from './modules/categories.module.js';
 import { HealthModule } from './modules/health.module.js';
+import { ImportsModule } from './modules/imports.module.js';
 import { RulesModule } from './modules/rules.module.js';
 import { TransactionsModule } from './modules/transactions.module.js';
 import { UsersModule } from './modules/users.module.js';
@@ -33,6 +35,15 @@ import { UsersModule } from './modules/users.module.js';
         synchronize: false,
       }),
     }),
+    BullModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        connection: {
+          host: config.getOrThrow<string>('REDIS_HOST'),
+          port: config.getOrThrow<number>('REDIS_PORT'),
+        },
+      }),
+    }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
     HealthModule,
     UsersModule,
@@ -41,6 +52,7 @@ import { UsersModule } from './modules/users.module.js';
     CategoriesModule,
     RulesModule,
     TransactionsModule,
+    ImportsModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
