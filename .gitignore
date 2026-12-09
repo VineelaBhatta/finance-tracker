@@ -3,6 +3,8 @@ node_modules/
 dist/
 build/
 coverage/
+test-results/
+playwright-report/
 *.tsbuildinfo
 # env & secrets
 .env
@@ -10,6 +12,7 @@ coverage/
 !.env.example
 # uploads & sample bank data (never commit real statements)
 uploads/
+uploads-e2e/
 *.statement.csv
 # OS / IDE
 .DS_Store
