@@ -3,6 +3,7 @@ import { ArrowLeftRight, ChevronLeft, ChevronRight, Pencil, Plus, Search, Sparkl
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { listAccounts } from '../api/accounts'
+import { listRules } from '../api/rules'
 import {
   type Transaction,
   type TransactionInput,
@@ -49,6 +50,7 @@ export default function TransactionsPage() {
   const activeAccounts = allAccounts.filter((a) => !a.archivedAt)
   const byId = new Map(allAccounts.map((a) => [a.id, a]))
   const { byId: categoryById, expense, income } = useCategories()
+  const rulesQuery = useQuery({ queryKey: ['rules'], queryFn: listRules })
 
   const filters = {
     accountId,
@@ -387,6 +389,7 @@ export default function TransactionsPage() {
             accounts={editing === 'new' ? activeAccounts : allAccounts}
             expense={expense}
             income={income}
+            hasRules={rulesQuery.isSuccess ? rulesQuery.data.length > 0 : undefined}
             transaction={editing === 'new' ? undefined : editing}
             onSubmit={async (values) => {
               await save.mutateAsync(values)

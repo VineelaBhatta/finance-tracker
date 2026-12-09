@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from 'react'
+import { Link } from 'react-router-dom'
 import type { Account } from '../api/accounts'
 import type { Category } from '../api/categories'
 import type { Transaction, TransactionInput } from '../api/transactions'
@@ -10,6 +11,8 @@ interface Props {
   accounts: Account[]
   expense: Category[]
   income: Category[]
+  /** false = the user has no rules yet, so "Auto" can't categorise anything. Omit while still loading. */
+  hasRules?: boolean
   transaction?: Transaction
   onSubmit: (values: TransactionInput) => Promise<void>
   onCancel: () => void
@@ -17,7 +20,7 @@ interface Props {
 
 const today = () => new Date().toLocaleDateString('en-CA') // YYYY-MM-DD in local time
 
-export default function TransactionForm({ accounts, expense, income, transaction, onSubmit, onCancel }: Props) {
+export default function TransactionForm({ accounts, expense, income, hasRules, transaction, onSubmit, onCancel }: Props) {
   const initialAccount = accounts.find((a) => a.id === transaction?.accountId) ?? accounts[0]
   const [accountId, setAccountId] = useState(initialAccount?.id ?? '')
   const [date, setDate] = useState(transaction?.date ?? today())
@@ -127,7 +130,21 @@ export default function TransactionForm({ accounts, expense, income, transaction
 
       <Field
         label="Category"
-        hint={ruleCategory ? `Currently set by a rule: ${ruleCategory.name}.` : 'Auto uses your rules; pick one to set it yourself.'}
+        hint={
+          ruleCategory ? (
+            `Currently set by a rule: ${ruleCategory.name}.`
+          ) : hasRules === false ? (
+            <>
+              You have no rules yet, so Auto leaves it uncategorised.{' '}
+              <Link to="/categories" className="font-medium text-indigo-600 hover:underline">
+                Add a rule
+              </Link>{' '}
+              or pick a category here.
+            </>
+          ) : (
+            'Auto uses your rules; pick one to set it yourself.'
+          )
+        }
       >
         <select className={input} value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
           <option value="">Auto (use rules)</option>
