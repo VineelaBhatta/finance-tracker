@@ -62,3 +62,15 @@ export const getMonthlyTrend = (currency?: string, months = 12) =>
   api<{ currency: string; months: TrendMonth[] }>(`/dashboard/monthly-trend?${query({ currency, months })}`)
 export const getNetWorth = (currency?: string, months = 12) =>
   api<{ currency: string; months: NetWorthMonth[] }>(`/dashboard/net-worth?${query({ currency, months })}`)
+
+export interface RecurringItem {
+  name: string
+  frequency: 'weekly' | 'monthly'
+  occurrences: number
+  averageAmount: number
+  lastDate: string
+  nextExpected: string
+  monthlyCost: number
+}
+export const getRecurring = (currency?: string) =>
+  api<{ currency: string; monthlyTotal: number; items: RecurringItem[] }>(`/dashboard/recurring?${query({ currency })}`)

@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeftRight, ChevronLeft, ChevronRight, Pencil, Plus, Search, Sparkles, Trash2, X } from 'lucide-react'
+import { ArrowLeftRight, ChevronLeft, ChevronRight, Download, Pencil, Plus, Search, Sparkles, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { listAccounts } from '../api/accounts'
@@ -11,6 +11,7 @@ import {
   bulkCategorize,
   createTransaction,
   deleteTransaction,
+  exportTransactions,
   listTransactions,
   updateTransaction,
 } from '../api/transactions'
@@ -109,6 +110,19 @@ export default function TransactionsPage() {
     },
   })
 
+  // Downloads everything matching the current filters, not just the page on screen.
+  const exportCsv = useMutation({
+    mutationFn: async () => {
+      const blob = await exportTransactions({ accountId, categoryId: filters.categoryId, uncategorized: filters.uncategorized, from, to, q })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `transactions-${new Date().toLocaleDateString('en-CA')}.csv`
+      link.click()
+      URL.revokeObjectURL(url)
+    },
+  })
+
   const onFilter = <T,>(set: (v: T) => void) => (v: T) => {
     set(v)
     setPage(1)
@@ -186,7 +200,10 @@ export default function TransactionsPage() {
         title="Transactions"
         subtitle="Every rupee in and out, newest first."
         action={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <button className={secondaryButton} disabled={exportCsv.isPending} onClick={() => exportCsv.mutate()} title="Download the transactions matching your filters as a CSV file">
+              <Download size={16} /> {exportCsv.isPending ? 'Exporting…' : 'Export CSV'}
+            </button>
             <button className={secondaryButton} disabled={apply.isPending} onClick={() => apply.mutate()} title="Re-run your rules on uncategorised transactions">
               <Sparkles size={16} /> {apply.isPending ? 'Applying…' : 'Apply rules'}
             </button>
@@ -197,6 +214,7 @@ export default function TransactionsPage() {
         }
       />
 
+      {exportCsv.isError && <p role="alert" className="rounded-lg bg-rose-50 px-4 py-2.5 text-sm text-rose-700">{exportCsv.error.message}</p>}
       {notice && (
         <p role="status" className="rounded-lg bg-emerald-50 px-4 py-2.5 text-sm text-emerald-700">
           {notice}

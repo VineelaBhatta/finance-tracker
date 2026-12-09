@@ -73,6 +73,17 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   return parse<T>(res)
 }
 
+/** Authenticated download (e.g. a CSV export). Refreshes the session once on a 401, like api(). */
+export async function apiDownload(path: string): Promise<Blob> {
+  let res = await raw(path)
+  if (res.status === 401 && (await refreshSession())) res = await raw(path)
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw new ApiError(res.status, body.message ?? `Download failed (${res.status})`)
+  }
+  return res.blob()
+}
+
 async function authCall(path: string, email: string, password: string) {
   const data = await parse<AuthResponse>(
     await raw(path, { method: 'POST', body: JSON.stringify({ email, password }) }),
@@ -81,6 +92,13 @@ async function authCall(path: string, email: string, password: string) {
   return data.user
 }
 export const login = (email: string, password: string) => authCall('/auth/login', email, password)
+
+/** Public demo sign-in: the server creates a throwaway account with sample data and signs it in. */
+export async function startDemo() {
+  const data = await parse<AuthResponse>(await raw('/auth/demo', { method: 'POST' }))
+  setAccessToken(data.accessToken)
+  return data.user
+}
 export const register = (email: string, password: string) =>
   authCall('/auth/register', email, password)
 
@@ -90,10 +108,3 @@ export async function logout() {
 }
 
 export const getHealth = async () => parse<{ status: string }>(await fetch(`${API_URL}/health`))
-
-/** Public demo sign-in: the server creates a throwaway account with sample data and signs it in. */
-export async function startDemo() {
-  const data = await parse<AuthResponse>(await raw('/auth/demo', { method: 'POST' }))
-  setAccessToken(data.accessToken)
-  return data.user
-}

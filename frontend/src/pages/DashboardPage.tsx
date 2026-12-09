@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { LayoutDashboard, Sparkles, TriangleAlert } from 'lucide-react'
+import { LayoutDashboard, Repeat, Sparkles, TriangleAlert } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { listAccounts } from '../api/accounts'
@@ -8,6 +8,7 @@ import {
   getCurrencies,
   getMonthlyTrend,
   getNetWorth,
+  getRecurring,
   getSpendingByCategory,
   getSummary,
   getTopSpending,
@@ -24,7 +25,7 @@ import EmptyState from '../components/EmptyState'
 import PageHeader from '../components/PageHeader'
 import { card, input, primaryButton, secondaryButton } from '../components/ui'
 import { formatDate } from '../lib/date'
-import { formatMoney } from '../lib/money'
+import { formatMoney, formatWhole } from '../lib/money'
 import { useBudgetAlerts } from '../hooks/useBudgetAlerts'
 import { PERIODS, type PeriodKey, percentChange, resolvePeriod } from '../lib/period'
 
@@ -45,6 +46,7 @@ export default function DashboardPage() {
   const top = useQuery({ queryKey: ['dashboard', 'top', params], queryFn: () => getTopSpending(params), ...keep })
   const trend = useQuery({ queryKey: ['dashboard', 'trend', currency], queryFn: () => getMonthlyTrend(currency), ...keep })
   const worth = useQuery({ queryKey: ['dashboard', 'worth', currency], queryFn: () => getNetWorth(currency), ...keep })
+  const recurring = useQuery({ queryKey: ['dashboard', 'recurring', currency], queryFn: () => getRecurring(currency), ...keep })
   const recent = useQuery({
     queryKey: ['transactions', 'recent'],
     queryFn: () => listTransactions({ page: 1, pageSize: 5 }),
@@ -281,6 +283,39 @@ export default function DashboardPage() {
           }
         />
       </div>
+
+      {/* Recurring payments: found automatically from steady schedules and amounts */}
+      <section className={`${card} p-5`} aria-label="Recurring payments">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
+              <Repeat size={16} className="text-slate-400" aria-hidden /> Recurring payments
+            </h2>
+            <p className="mt-0.5 text-sm text-slate-500">Subscriptions and bills that repeat on a steady schedule, found from your history.</p>
+          </div>
+          {(recurring.data?.items.length ?? 0) > 0 && (
+            <p className="text-sm text-slate-500">
+              About <span className="font-semibold text-slate-900">{formatWhole(recurring.data!.monthlyTotal, cur)}</span> a month
+            </p>
+          )}
+        </div>
+        {recurring.isPending ? (
+          <div className="mt-4 h-24 animate-pulse rounded bg-slate-100" />
+        ) : (recurring.data?.items.length ?? 0) === 0 ? (
+          <p className="py-8 text-center text-sm text-slate-500">Nothing yet. Recurring payments appear once a payment has repeated at least three times.</p>
+        ) : (
+          <ul className="mt-4 divide-y divide-slate-100">
+            {recurring.data!.items.map((r) => (
+              <li key={r.name} className="flex items-center gap-4 py-2.5 text-sm">
+                <span className="min-w-0 flex-1 truncate font-medium text-slate-900">{r.name}</span>
+                <span className="hidden rounded-full bg-slate-100 px-2.5 py-0.5 text-xs text-slate-600 sm:inline">{r.frequency}</span>
+                <span className="hidden text-slate-500 md:inline">next about {formatDate(r.nextExpected)}</span>
+                <span className="w-28 text-right font-semibold tabular-nums text-slate-900">{formatMoney(r.averageAmount, cur)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       {/* Recent transactions */}
       <section className={`${card} overflow-hidden`} aria-label="Recent transactions">

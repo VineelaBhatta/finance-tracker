@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatCompact, formatMoney, minorToInput, parseToMinor } from './money'
+import { formatCompact, formatMoney, formatWhole, minorToInput, parseToMinor } from './money'
 
 describe('parseToMinor', () => {
   it('converts decimals exactly, with no float error', () => {
@@ -39,5 +39,13 @@ describe('formatCompact', () => {
     expect(formatCompact(1_500_000, 'INR')).toMatch(/15K/)
     expect(formatCompact(0, 'INR')).toMatch(/0/)
     expect(formatCompact(-1_500_000, 'INR')).toMatch(/-.*15K/)
+  })
+})
+
+describe('formatWhole', () => {
+  it('rounds an estimate to whole rupees', () => {
+    expect(formatWhole(11382511, 'INR')).toBe('₹1,13,825')
+    expect(formatWhole(11382550, 'INR')).toBe('₹1,13,826')
+    expect(formatWhole(0, 'INR')).toBe('₹0')
   })
 })

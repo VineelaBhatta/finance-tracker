@@ -51,3 +51,14 @@ export function formatCompact(minor: number, currency: string): string {
     maximumFractionDigits: 1,
   }).format(minor / 10 ** d)
 }
+
+/** Whole-unit amount for estimates, where paise would be false precision: 11382511 paise -> ₹1,13,825. */
+export function formatWhole(minor: number, currency: string): string {
+  const d = minorDigits(currency)
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(Math.round(minor / 10 ** d))
+}

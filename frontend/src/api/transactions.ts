@@ -1,4 +1,4 @@
-import { api } from './client'
+import { api, apiDownload } from './client'
 
 export interface Transaction {
   id: string
@@ -60,3 +60,12 @@ export const bulkCategorize = (transactionIds: string[], categoryId: string | nu
     body: JSON.stringify({ transactionIds, categoryId }),
   })
 export const applyRules = () => api<{ updated: number }>('/transactions/apply-rules', { method: 'POST' })
+
+/** Everything matching the current filters (not just this page) as a CSV file. */
+export const exportTransactions = (filters: Omit<TransactionFilters, 'page' | 'pageSize'>) => {
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== undefined && value !== '' && value !== false) params.set(key, String(value))
+  }
+  return apiDownload(`/transactions/export?${params}`)
+}

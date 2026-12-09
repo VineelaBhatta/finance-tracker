@@ -11,7 +11,7 @@ import Modal from '../components/Modal'
 import PageHeader from '../components/PageHeader'
 import { card, iconButton, input, primaryButton } from '../components/ui'
 import { useCategories } from '../hooks/useCategories'
-import { formatMoney } from '../lib/money'
+import { formatMoney, formatWhole } from '../lib/money'
 
 const thisMonth = () => new Date().toLocaleDateString('en-CA').slice(0, 7)
 const shiftMonth = (key: string, delta: number) => {
@@ -171,7 +171,7 @@ export default function BudgetsPage() {
 
             {b.projected !== null && (
               <p className="border-t border-slate-100 pt-3 text-xs text-slate-500">
-                At this pace you will spend about <span className="font-medium text-slate-700">{formatMoney(b.projected, b.currency)}</span> by
+                At this pace you will spend about <span className="font-medium text-slate-700">{formatWhole(b.projected, b.currency)}</span> by
                 the end of the month
                 {b.onPaceToExceed && <span className="font-medium text-slate-700">, which is over your limit</span>}.
               </p>
