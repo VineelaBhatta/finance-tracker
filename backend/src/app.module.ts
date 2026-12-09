@@ -6,7 +6,9 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './modules/auth.module.js';
 import { validateEnv } from './config/env.validation.js';
 import { AccountsModule } from './modules/accounts.module.js';
+import { CategoriesModule } from './modules/categories.module.js';
 import { HealthModule } from './modules/health.module.js';
+import { RulesModule } from './modules/rules.module.js';
 import { TransactionsModule } from './modules/transactions.module.js';
 import { UsersModule } from './modules/users.module.js';
 
@@ -36,6 +38,8 @@ import { UsersModule } from './modules/users.module.js';
     UsersModule,
     AuthModule,
     AccountsModule,
+    CategoriesModule,
+    RulesModule,
     TransactionsModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

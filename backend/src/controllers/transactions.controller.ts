@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { type AuthUser, CurrentUser } from '../decorators/current-user.decorator.js';
 import {
+  BulkCategorizeDto,
   CreateTransactionDto,
   ListTransactionsQuery,
   UpdateTransactionDto,
@@ -30,6 +31,18 @@ export class TransactionsController {
   @Get(':id')
   get(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
     return this.transactions.get(user.id, id);
+  }
+
+  @HttpCode(200)
+  @Post('bulk-categorize')
+  bulkCategorize(@CurrentUser() user: AuthUser, @Body() dto: BulkCategorizeDto) {
+    return this.transactions.bulkCategorize(user.id, dto);
+  }
+
+  @HttpCode(200)
+  @Post('apply-rules')
+  applyRules(@CurrentUser() user: AuthUser) {
+    return this.transactions.applyRules(user.id);
   }
 
   @Post()

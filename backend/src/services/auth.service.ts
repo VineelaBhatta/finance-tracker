@@ -10,6 +10,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import * as argon2 from 'argon2';
 import { IsNull, Repository } from 'typeorm';
 import type { User } from '../entities/user.entity.js';
+import { CategoriesService } from './categories.service.js';
 import { UsersService } from './users.service.js';
 import { RefreshToken } from '../entities/refresh-token.entity.js';
 
@@ -29,6 +30,7 @@ export class AuthService {
 
   constructor(
     private readonly users: UsersService,
+    private readonly categories: CategoriesService,
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
     @InjectRepository(RefreshToken) private readonly tokens: Repository<RefreshToken>,
@@ -39,6 +41,7 @@ export class AuthService {
       throw new ConflictException('Email already registered');
     }
     const user = await this.users.create(email, await argon2.hash(password));
+    await this.categories.seedDefaults(user.id);
     return this.issue(user);
   }
 

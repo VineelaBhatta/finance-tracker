@@ -2,6 +2,9 @@ import { applyDecorators } from '@nestjs/common';
 import { PartialType } from '@nestjs/mapped-types';
 import { Transform, Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  IsArray,
   IsISO8601,
   IsInt,
   IsNotEmpty,
@@ -50,6 +53,14 @@ export class CreateTransactionDto {
   @IsString()
   @MaxLength(2000)
   notes?: string;
+
+  /**
+   * Omit (or null) to let the rules choose. A value pins the category manually, and rules
+   * will never overwrite it.
+   */
+  @IsOptional()
+  @IsUUID()
+  categoryId?: string | null;
 }
 
 export class UpdateTransactionDto extends PartialType(CreateTransactionDto) {}
@@ -58,6 +69,14 @@ export class ListTransactionsQuery {
   @IsOptional()
   @IsUUID()
   accountId?: string;
+
+  @IsOptional()
+  @IsUUID()
+  categoryId?: string;
+
+  @IsOptional()
+  @Transform(({ value }) => value === 'true' || value === true)
+  uncategorized?: boolean;
 
   @IsOptional()
   @DateOnly('from')
@@ -85,4 +104,17 @@ export class ListTransactionsQuery {
   @Min(1)
   @Max(100)
   pageSize: number = 20;
+}
+
+export class BulkCategorizeDto {
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(500)
+  @IsUUID('all', { each: true })
+  transactionIds: string[];
+
+  /** Category to set, or null to clear it. */
+  @IsOptional()
+  @IsUUID()
+  categoryId?: string | null;
 }

@@ -4,9 +4,11 @@ import { TransactionsController } from '../controllers/transactions.controller.j
 import { Transaction } from '../entities/transaction.entity.js';
 import { TransactionsService } from '../services/transactions.service.js';
 import { AccountsModule } from './accounts.module.js';
+import { CategoriesModule } from './categories.module.js';
+import { RulesModule } from './rules.module.js';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Transaction]), AccountsModule],
+  imports: [TypeOrmModule.forFeature([Transaction]), AccountsModule, CategoriesModule, RulesModule],
   controllers: [TransactionsController],
   providers: [TransactionsService],
 })

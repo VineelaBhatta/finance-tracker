@@ -45,8 +45,8 @@ See [docs/decisions.md](docs/decisions.md). Money is stored as **integer minor u
 ## Roadmap
 - [x] Phase 0: Setup and foundation
 - [x] Phase 1: Auth and users
-- [ ] Phase 2: Accounts and transactions
-- [ ] Phase 3: Categories and rules
+- [x] Phase 2: Accounts and transactions
+- [x] Phase 3: Categories and rules
 - [ ] Phase 4: Statement import
 - [ ] Phase 5: Dashboard and analytics
 - [ ] Phase 6: Budgets and alerts

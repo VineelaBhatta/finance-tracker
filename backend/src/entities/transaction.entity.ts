@@ -10,8 +10,16 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Account } from './account.entity.js';
+import { Category } from './category.entity.js';
 import { bigintToNumber } from './money.transformer.js';
 import { User } from './user.entity.js';
+
+export enum CategorySource {
+  /** Chosen by the user: rules never overwrite it. */
+  MANUAL = 'manual',
+  /** Assigned by a rule: may be re-evaluated when rules change. */
+  RULE = 'rule',
+}
 
 @Entity('transactions')
 @Index(['userId', 'date'])
@@ -33,6 +41,24 @@ export class Transaction {
   @ManyToOne(() => Account)
   @JoinColumn({ name: 'account_id' })
   account: Relation<Account>;
+
+  @Index()
+  @Column({ name: 'category_id', type: 'uuid', nullable: true })
+  categoryId: string | null;
+
+  // Deleting a category leaves its transactions uncategorised.
+  @ManyToOne(() => Category, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'category_id' })
+  category: Relation<Category> | null;
+
+  @Column({
+    name: 'category_source',
+    type: 'enum',
+    enum: CategorySource,
+    enumName: 'category_source',
+    nullable: true,
+  })
+  categorySource: CategorySource | null;
 
   // Calendar date as 'YYYY-MM-DD' (no time zone).
   @Column({ type: 'date' })
