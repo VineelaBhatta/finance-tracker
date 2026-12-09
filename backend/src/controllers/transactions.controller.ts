@@ -9,7 +9,10 @@ import {
   Patch,
   Post,
   Query,
+  Res,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
+import type { Response } from 'express';
 import { type AuthUser, CurrentUser } from '../decorators/current-user.decorator.js';
 import {
   BulkCategorizeDto,
@@ -26,6 +29,15 @@ export class TransactionsController {
   @Get()
   list(@CurrentUser() user: AuthUser, @Query() query: ListTransactionsQuery) {
     return this.transactions.list(user.id, query);
+  }
+
+  /** CSV of everything matching the list filters. Declared before ':id' so "export" isn't read as an id. */
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Get('export')
+  async export(@CurrentUser() user: AuthUser, @Query() query: ListTransactionsQuery, @Res({ passthrough: true }) res: Response) {
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="transactions-${new Date().toLocaleDateString('en-CA')}.csv"`);
+    return this.transactions.exportCsv(user.id, query);
   }
 
   @Get(':id')

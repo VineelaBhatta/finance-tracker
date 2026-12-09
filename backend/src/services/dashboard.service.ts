@@ -1,7 +1,8 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import type { PeriodQuery, TopSpendingQuery, TrendQuery } from '../dto/dashboard.dto.js';
-import { daysInclusive, monthEnd, monthKeys, monthStart, previousPeriod, todayLocal } from './dashboard-periods.js';
+import { addDays, daysInclusive, monthEnd, monthKeys, monthStart, previousPeriod, todayLocal } from './dashboard-periods.js';
+import { detectRecurring } from './recurring.js';
 
 export interface Totals {
   income: number;
@@ -123,6 +124,23 @@ export class DashboardService {
       currency,
       items: rows.map((r) => ({ name: r.name, total: num(r.total), count: num(r.count) })),
     };
+  }
+
+  /** Subscriptions, rent and other payments that repeat on a steady schedule for a steady amount. */
+  async recurring(userId: string, currencyParam?: string) {
+    const currency = await this.resolveCurrency(userId, currencyParam);
+    const today = todayLocal();
+    const rows: { description: string; date: string; amount: string }[] = await this.db.query(
+      `SELECT t.description AS description, to_char(t.date, 'YYYY-MM-DD') AS date, (-t.amount) AS amount
+         FROM transactions t JOIN accounts a ON a.id = t.account_id
+        WHERE t.user_id = $1 AND a.currency = $2 AND t.amount < 0 AND t.date BETWEEN $3 AND $4`,
+      [userId, currency, addDays(today, -400), today],
+    );
+    const items = detectRecurring(
+      rows.map((r) => ({ description: r.description, date: r.date, amount: Number(r.amount) })),
+      today,
+    );
+    return { currency, monthlyTotal: items.reduce((sum, i) => sum + i.monthlyCost, 0), items };
   }
 
   private async totals(userId: string, currency: string, from: string, to: string): Promise<Totals> {

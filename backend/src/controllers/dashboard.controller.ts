@@ -1,6 +1,6 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { type AuthUser, CurrentUser } from '../decorators/current-user.decorator.js';
-import { PeriodQuery, TopSpendingQuery, TrendQuery } from '../dto/dashboard.dto.js';
+import { CurrencyOnlyQuery, PeriodQuery, TopSpendingQuery, TrendQuery } from '../dto/dashboard.dto.js';
 import { DashboardService } from '../services/dashboard.service.js';
 
 @Controller('dashboard')
@@ -30,6 +30,11 @@ export class DashboardController {
   @Get('net-worth')
   netWorth(@CurrentUser() user: AuthUser, @Query() query: TrendQuery) {
     return this.dashboard.netWorth(user.id, query);
+  }
+
+  @Get('recurring')
+  recurring(@CurrentUser() user: AuthUser, @Query() query: CurrencyOnlyQuery) {
+    return this.dashboard.recurring(user.id, query.currency);
   }
 
   @Get('top-spending')

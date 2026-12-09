@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, IsNull, Repository } from 'typeorm';
+import { In, IsNull, Repository, type SelectQueryBuilder } from 'typeorm';
 import type {
   BulkCategorizeDto,
   CreateTransactionDto,
@@ -9,6 +9,8 @@ import type {
 } from '../dto/transaction.dto.js';
 import { CategorySource, Transaction } from '../entities/transaction.entity.js';
 import { AccountsService } from './accounts.service.js';
+import { formatMinor, toCsv } from './csv-export.js';
+import { minorDigits } from './statement-parser.js';
 import { CategoriesService } from './categories.service.js';
 import { RulesService } from './rules.service.js';
 import { findMatchingRule } from './rule-engine.js';
@@ -32,6 +34,7 @@ export interface Page<T> {
 }
 
 const CHUNK = 1000;
+const EXPORT_LIMIT = 50_000;
 
 @Injectable()
 export class TransactionsService {
@@ -43,14 +46,43 @@ export class TransactionsService {
   ) {}
 
   async list(userId: string, query: ListTransactionsQuery): Promise<Page<TransactionView>> {
-    const { accountId, categoryId, uncategorized, from, to, q, page, pageSize } = query;
+    const { page, pageSize } = query;
+    const [rows, total] = await this.filtered(userId, query)
+      .skip((page - 1) * pageSize)
+      .take(pageSize)
+      .getManyAndCount();
+    return { items: rows.map(toView), total, page, pageSize };
+  }
+
+  /** Every transaction matching the same filters as the list (not paginated), as a spreadsheet-safe CSV. */
+  async exportCsv(userId: string, query: ListTransactionsQuery): Promise<string> {
+    const rows = await this.filtered(userId, query)
+      .leftJoinAndSelect('t.account', 'account')
+      .leftJoinAndSelect('t.category', 'category')
+      .take(EXPORT_LIMIT)
+      .getMany();
+    return toCsv(
+      ['Date', 'Account', 'Description', 'Category', 'Amount', 'Currency', 'Notes'],
+      rows.map((t) => [
+        t.date,
+        t.account.name,
+        t.description,
+        t.category?.name ?? '',
+        { number: formatMinor(t.amount, minorDigits(t.account.currency)) },
+        t.account.currency,
+        t.notes ?? '',
+      ]),
+    );
+  }
+
+  /** Query builder with the user's scope and every filter applied, newest first. */
+  private filtered(userId: string, query: ListTransactionsQuery): SelectQueryBuilder<Transaction> {
+    const { accountId, categoryId, uncategorized, from, to, q } = query;
     const qb = this.transactions
       .createQueryBuilder('t')
       .where('t.userId = :userId', { userId })
       .orderBy('t.date', 'DESC')
-      .addOrderBy('t.createdAt', 'DESC')
-      .skip((page - 1) * pageSize)
-      .take(pageSize);
+      .addOrderBy('t.createdAt', 'DESC');
 
     if (accountId) qb.andWhere('t.accountId = :accountId', { accountId });
     if (uncategorized) qb.andWhere('t.categoryId IS NULL');
@@ -62,9 +94,7 @@ export class TransactionsService {
       const escaped = q.replace(/[\\%_]/g, (c) => `\\${c}`);
       qb.andWhere('t.description ILIKE :q', { q: `%${escaped}%` });
     }
-
-    const [rows, total] = await qb.getManyAndCount();
-    return { items: rows.map(toView), total, page, pageSize };
+    return qb;
   }
 
   async get(userId: string, id: string): Promise<TransactionView> {

@@ -8,6 +8,14 @@ export function addDays(date: string, days: number): string {
   return fmt(new Date(toDate(date).getTime() + days * DAY_MS));
 }
 
+/** Same day in a later (or earlier) month, clamped to that month's last day: 31 Jan + 1 month = 28 Feb. */
+export function addMonths(date: string, months: number): string {
+  const [y, m, d] = date.split('-').map(Number);
+  const first = new Date(Date.UTC(y, m - 1 + months, 1));
+  const lastDay = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+  return fmt(new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), Math.min(d, lastDay))));
+}
+
 /** Number of days in [from, to], both inclusive. */
 export function daysInclusive(from: string, to: string): number {
   return Math.round((toDate(to).getTime() - toDate(from).getTime()) / DAY_MS) + 1;
