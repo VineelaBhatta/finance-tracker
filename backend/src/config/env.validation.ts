@@ -33,6 +33,16 @@ export class EnvironmentVariables {
   @Max(65535)
   REDIS_PORT: number = 6379;
 
+  /** Redis database number (0-15). Lets several environments share one Redis without sharing a job queue. */
+  @IsInt()
+  @Min(0)
+  @Max(15)
+  REDIS_DB: number = 0;
+
+  /** Browser origin(s) allowed to call the API, comma-separated. */
+  @IsString()
+  CORS_ORIGIN: string = 'http://localhost:5173';
+
   /** Where uploaded statements are kept until their import job finishes. */
   @IsString()
   UPLOAD_DIR: string = './uploads';

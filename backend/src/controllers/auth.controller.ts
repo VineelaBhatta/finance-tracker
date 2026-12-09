@@ -7,7 +7,11 @@ import {
   Res,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+// Guessing credentials is the attack, so login, register and demo are tight.
 import { Throttle } from '@nestjs/throttler';
+// Refresh needs a valid secret cookie, and every page load or expiring token triggers one. A tight limit would lock out
+// many people sharing one IP (an office, a school), so it is generous.
+const REFRESH = { default: { limit: 60, ttl: 60_000 } };
 import type { Request, Response } from 'express';
 import { AuthService, type AuthResult } from '../services/auth.service.js';
 import { LoginDto, RegisterDto } from '../dto/auth.dto.js';
@@ -30,7 +34,7 @@ export class AuthController {
     return this.respond(res, await this.auth.register(dto.email, dto.password));
   }
 
-  @Throttle(STRICT)
+  @Throttle(REFRESH)
   @HttpCode(200)
   @Post('login')
   async login(@Body() dto: LoginDto, @Res({ passthrough: true }) res: Response) {

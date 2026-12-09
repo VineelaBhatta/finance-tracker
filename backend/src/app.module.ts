@@ -44,6 +44,7 @@ import { UsersModule } from './modules/users.module.js';
           host: config.getOrThrow<string>('REDIS_HOST'),
           port: config.getOrThrow<number>('REDIS_PORT'),
         },
+          db: config.getOrThrow<number>('REDIS_DB'),
       }),
     }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),

@@ -18,6 +18,16 @@ describe('validateEnv', () => {
     expect(env.POSTGRES_PORT).toBe(5432);
   });
 
+  it('defaults the Redis database and CORS origin', () => {
+    const env = validateEnv(base);
+    expect(env.REDIS_DB).toBe(0);
+    expect(env.CORS_ORIGIN).toBe('http://localhost:5173');
+  });
+
+  it('rejects an out-of-range Redis database', () => {
+    expect(() => validateEnv({ ...base, REDIS_DB: '99' })).toThrow(/Invalid environment variables/);
+  });
+
   it('rejects a short JWT secret', () => {
     expect(() => validateEnv({ ...base, JWT_ACCESS_SECRET: 'short' })).toThrow(
       /Invalid environment variables/,
