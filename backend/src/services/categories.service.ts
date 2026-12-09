@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, type SelectQueryBuilder } from 'typeorm';
 import { DEFAULT_CATEGORIES } from '../config/default-categories.js';
 import type { CreateCategoryDto, UpdateCategoryDto } from '../dto/category.dto.js';
+import { Budget } from '../entities/budget.entity.js';
 import { Category } from '../entities/category.entity.js';
 import { Rule } from '../entities/rule.entity.js';
 import { Transaction } from '../entities/transaction.entity.js';
@@ -15,6 +16,7 @@ export interface CategoryView {
   /** How many transactions and rules would be affected if this category were deleted. */
   transactionCount: number;
   ruleCount: number;
+  budgetCount: number;
 }
 
 @Injectable()
@@ -23,15 +25,17 @@ export class CategoriesService {
     @InjectRepository(Category) private readonly categories: Repository<Category>,
     @InjectRepository(Transaction) private readonly transactions: Repository<Transaction>,
     @InjectRepository(Rule) private readonly rules: Repository<Rule>,
+    @InjectRepository(Budget) private readonly budgets: Repository<Budget>,
   ) {}
 
   async list(userId: string): Promise<CategoryView[]> {
     const rows = await this.categories.find({ where: { userId }, order: { type: 'ASC', name: 'ASC' } });
-    const [txCounts, ruleCounts] = await Promise.all([
+    const [txCounts, ruleCounts, budgetCounts] = await Promise.all([
       this.countBy(this.transactions.createQueryBuilder('t').where('t.userId = :userId', { userId }), 't.categoryId'),
       this.countBy(this.rules.createQueryBuilder('r').where('r.userId = :userId', { userId }), 'r.categoryId'),
+      this.countBy(this.budgets.createQueryBuilder('b').where('b.userId = :userId', { userId }), 'b.categoryId'),
     ]);
-    return rows.map((c) => this.toView(c, txCounts.get(c.id) ?? 0, ruleCounts.get(c.id) ?? 0));
+    return rows.map((c) => this.toView(c, txCounts.get(c.id) ?? 0, ruleCounts.get(c.id) ?? 0, budgetCounts.get(c.id) ?? 0));
   }
 
   async create(userId: string, dto: CreateCategoryDto): Promise<CategoryView> {
@@ -39,7 +43,7 @@ export class CategoriesService {
     const saved = await this.categories.save(
       this.categories.create({ userId, name: dto.name, type: dto.type, color: dto.color }),
     );
-    return this.toView(saved, 0, 0);
+    return this.toView(saved, 0, 0, 0);
   }
 
   async update(userId: string, id: string, dto: UpdateCategoryDto): Promise<CategoryView> {
@@ -86,7 +90,7 @@ export class CategoriesService {
     if (clash) throw new ConflictException('A category with this name already exists');
   }
 
-  private async countBy(qb: SelectQueryBuilder<Transaction> | SelectQueryBuilder<Rule>, column: string) {
+  private async countBy(qb: SelectQueryBuilder<Transaction> | SelectQueryBuilder<Rule> | SelectQueryBuilder<Budget>, column: string) {
     const rows = await qb
       .select(column, 'categoryId')
       .addSelect('COUNT(*)', 'count')
@@ -96,7 +100,7 @@ export class CategoriesService {
     return new Map(rows.map((r) => [r.categoryId, Number(r.count)]));
   }
 
-  private toView(c: Category, transactionCount: number, ruleCount: number): CategoryView {
-    return { id: c.id, name: c.name, type: c.type, color: c.color, transactionCount, ruleCount };
+  private toView(c: Category, transactionCount: number, ruleCount: number, budgetCount: number): CategoryView {
+    return { id: c.id, name: c.name, type: c.type, color: c.color, transactionCount, ruleCount, budgetCount };
   }
 }

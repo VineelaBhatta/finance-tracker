@@ -49,4 +49,4 @@ See [docs/decisions.md](docs/decisions.md). Money is stored as **integer minor u
 - [x] Phase 3: Categories and rules
 - [x] Phase 4: Statement import
 - [x] Phase 5: Dashboard and analytics
-- [ ] Phase 6: Budgets and alerts
+- [x] Phase 6: Budgets and alerts

@@ -1,5 +1,6 @@
 import { DataSource } from 'typeorm';
 import { Account } from './entities/account.entity.js';
+import { Budget } from './entities/budget.entity.js';
 import { Category } from './entities/category.entity.js';
 import { Import } from './entities/import.entity.js';
 import { RefreshToken } from './entities/refresh-token.entity.js';
@@ -16,6 +17,6 @@ export default new DataSource({
   username: process.env.POSTGRES_USER,
   password: process.env.POSTGRES_PASSWORD,
   database: process.env.POSTGRES_DB,
-  entities: [User, RefreshToken, Account, Transaction, Category, Rule, Import],
+  entities: [User, RefreshToken, Account, Transaction, Category, Rule, Import, Budget],
   migrations: ['dist/migrations/*.js'],
 });
