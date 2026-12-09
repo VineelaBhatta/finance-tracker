@@ -21,7 +21,7 @@ import { MAX_MINOR_UNITS } from '../entities/money.transformer.js';
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 /** A real calendar date in YYYY-MM-DD form (rejects e.g. 2026-02-30). */
-const DateOnly = (field: string) =>
+export const DateOnly = (field: string) =>
   applyDecorators(
     Matches(DATE_ONLY, { message: `${field} must be YYYY-MM-DD` }),
     IsISO8601({ strict: true }, { message: `${field} must be a valid date` }),
