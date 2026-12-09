@@ -3,6 +3,7 @@ import Layout from './components/Layout'
 import { ProtectedRoute, PublicOnlyRoute } from './components/RouteGuards'
 import AccountsPage from './pages/AccountsPage'
 import CategoriesPage from './pages/CategoriesPage'
+import DashboardPage from './pages/DashboardPage'
 import ImportsPage from './pages/ImportsPage'
 import LoginPage from './pages/LoginPage'
 import NewImportPage from './pages/NewImportPage'
@@ -18,7 +19,8 @@ export default function App() {
       </Route>
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
-          <Route path="/" element={<Navigate to="/accounts" replace />} />
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/accounts" element={<AccountsPage />} />
           <Route path="/transactions" element={<TransactionsPage />} />
           <Route path="/categories" element={<CategoriesPage />} />

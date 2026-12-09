@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatMoney, minorToInput, parseToMinor } from './money'
+import { formatCompact, formatMoney, minorToInput, parseToMinor } from './money'
 
 describe('parseToMinor', () => {
   it('converts decimals exactly, with no float error', () => {
@@ -31,5 +31,13 @@ describe('formatMoney / minorToInput', () => {
     expect(minorToInput(120050, 'INR')).toBe('1200.50')
     expect(minorToInput(5, 'INR')).toBe('0.05')
     expect(parseToMinor(minorToInput(5, 'INR'), 'INR')).toBe(5)
+  })
+})
+
+describe('formatCompact', () => {
+  it('shortens large amounts for axes', () => {
+    expect(formatCompact(1_500_000, 'INR')).toMatch(/15K/)
+    expect(formatCompact(0, 'INR')).toMatch(/0/)
+    expect(formatCompact(-1_500_000, 'INR')).toMatch(/-.*15K/)
   })
 })

@@ -36,6 +36,7 @@ npm run dev                       # http://localhost:5173
 - Categories (13 defaults per user) and rules ("description contains swiggy → Food") with priorities; new transactions are auto-categorised
 - Manual categories are never overwritten by rules; bulk categorise, apply-rules and category filters
 - Statement import: upload a bank CSV, map columns with a live preview, import in the background (BullMQ + Redis), skip duplicates automatically, roll back any import
+- Dashboard: income, spending and savings with change vs the previous period, spending by category, biggest expenses, 12-month income vs expense, net worth over time; every chart has a table view
 - Per-user data isolation, covered by e2e tests
 
 ## Roadmap
@@ -44,7 +45,7 @@ npm run dev                       # http://localhost:5173
 - [x] Phase 2: Accounts and transactions
 - [x] Phase 3: Categories and rules
 - [x] Phase 4: Statement import
-- [ ] Phase 5: Dashboard and analytics
+- [x] Phase 5: Dashboard and analytics
 - [ ] Phase 6: Budgets and alerts
 - [ ] Phase 7: Testing and quality
 - [ ] Phase 8: Deploy and polish

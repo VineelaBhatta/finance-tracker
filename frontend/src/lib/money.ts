@@ -39,3 +39,15 @@ export function minorToInput(minor: number, currency: string): string {
   const s = String(abs).padStart(d + 1, '0')
   return `${s.slice(0, -d)}.${s.slice(-d)}`
 }
+
+/** Short amounts for chart axes, e.g. 1500000 paise -> ₹15K, 12000000000 -> ₹12Cr. */
+export function formatCompact(minor: number, currency: string): string {
+  const d = minorDigits(currency)
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency,
+    notation: 'compact',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 1,
+  }).format(minor / 10 ** d)
+}
